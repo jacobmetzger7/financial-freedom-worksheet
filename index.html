@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The 5 Stages of Freedom — The Wealth Alchemists</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #09090f; }
+    input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    input::placeholder, textarea::placeholder { color: #8a7a6a !important; opacity: 1; }
+    .export-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; border: 1px solid #c9a84c; color: #c9a84c;
+      font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      padding: 10px 22px; border-radius: 4px; cursor: pointer;
+      transition: background 0.2s, color 0.2s; margin-top: 24px;
+    }
+    .export-btn:hover { background: #c9a84c; color: #09090f; }
+    @media print {
+      .no-print { display: none !important; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { margin: 0; padding: 0; background: #09090f !important; }
+      input, textarea { border: 1px solid rgba(201,168,76,0.3) !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script>
+    const e = React.createElement;
+    const { useState } = React;
+
+    const GOLD   = "#c9a84c";
+    const BG     = "#09090f";
+    const CARD   = "#0f0f1a";
+    const TEXT   = "#f0e6d3";
+    const MUTED  = "#c9bba8";
+    const BORDER = "rgba(201,168,76,0.18)";
+
+    const parse = v => parseFloat(v) || 0;
+    const fmt   = v => (v || 0).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 });
+    const rgb   = hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)).join(",");
+
+    function InputRow({ label, value, onChange, note }) {
+      return e("div", { style:{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10, gap:16 } },
+        e("div", { style:{ flex:1 } },
+          e("span", { style:{ color:TEXT, fontSize:14, fontFamily:"'Jost',sans-serif", opacity:0.88 } }, label),
+          note && e("div", { style:{ color:MUTED, fontSize:11, fontFamily:"'Jost',sans-serif", marginTop:2 } }, note)
+        ),
+        e("div", { style:{ display:"flex", alignItems:"center", background:"rgba(201,168,76,0.05)", border:"1px solid "+BORDER, borderRadius:4, padding:"7px 12px", minWidth:170 } },
+          e("span", { style:{ color:GOLD, marginRight:6, fontSize:13, fontFamily:"'Cormorant Garant',Georgia,serif" } }, "$"),
+          e("input", { type:"number", value, onChange: ev => onChange(ev.target.value), placeholder:"0.00",
+            style:{ background:"transparent", border:"none", outline:"none", color:TEXT, width:90, fontFamily:"'Jost',sans-serif", fontSize:14 } }),
+          e("span", { style:{ color:MUTED, fontSize:11, marginLeft:4 } }, "/ mo")
+        )
+      );
+    }
+
+    function LabeledInputRow({ number, labelValue, onLabelChange, amountValue, onAmountChange, placeholder }) {
+      return e("div", { style:{ marginBottom:12 } },
+        e("div", { style:{ display:"flex", alignItems:"center", gap:10, marginBottom:6 } },
+          e("span", { style:{ color:MUTED, fontSize:13, fontFamily:"'Jost',sans-serif", minWidth:20 } }, number + "."),
+          e("input", { type:"text", value:labelValue, onChange: ev => onLabelChange(ev.target.value),
+            placeholder: placeholder || "Describe your item...",
+            style:{ flex:1, background:"rgba(201,168,76,0.05)", border:"1px solid "+BORDER, borderRadius:4, padding:"7px 12px", color:TEXT, fontFamily:"'Jost',sans-serif", fontSize:13, outline:"none" } })
+        ),
+        e("div", { style:{ display:"flex", alignItems:"center", justifyContent:"flex-end", gap:10 } },
+          e("span", { style:{ color:MUTED, fontSize:12, fontFamily:"'Jost',sans-serif" } }, "Monthly cost"),
+          e("div", { style:{ display:"flex", alignItems:"center", background:"rgba(201,168,76,0.05)", border:"1px solid "+BORDER, borderRadius:4, padding:"7px 12px", minWidth:170 } },
+            e("span", { style:{ color:GOLD, marginRight:6, fontSize:13, fontFamily:"'Cormorant Garant',Georgia,serif" } }, "$"),
+            e("input", { type:"number", value:amountValue, onChange: ev => onAmountChange(ev.target.value), placeholder:"0.00",
+              style:{ background:"transparent", border:"none", outline:"none", color:TEXT, width:90, fontFamily:"'Jost',sans-serif", fontSize:14 } }),
+            e("span", { style:{ color:MUTED, fontSize:11, marginLeft:4 } }, "/ mo")
+          )
+        )
+      );
+    }
+
+    function DividerRow({ label, value }) {
+      return e("div", { style:{ display:"flex", justifyContent:"space-between", alignItems:"center", color:MUTED, fontSize:13, fontFamily:"'Jost',sans-serif", padding:"6px 0" } },
+        e("span", null, label),
+        e("span", { style:{ color:TEXT } }, "$" + fmt(value) + " / mo")
+      );
+    }
+
+    function TotalRow({ label, value, isAnnual, accent }) {
+      return e("div", { style:{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"11px 0", borderTop:"1px solid "+BORDER } },
+        e("span", { style:{ color:TEXT, fontSize:13, fontFamily:"'Jost',sans-serif" } }, label),
+        e("span", { style:{ color:accent||GOLD, fontSize:15, fontFamily:"'Cormorant Garant',Georgia,serif", fontWeight:500 } },
+          "$" + fmt(value) + (isAnnual ? " / yr" : " / mo")
+        )
+      );
+    }
+
+    function SubLabel({ text }) {
+      return e("div", { style:{ color:GOLD, fontSize:10, letterSpacing:"0.22em", textTransform:"uppercase", marginBottom:14, fontFamily:"'Jost',sans-serif", fontWeight:500, opacity:0.85 } }, text);
+    }
+
+    function NotesBox({ value, onChange }) {
+      return e("div", { style:{ marginTop:20 } },
+        e("div", { style:{ color:MUTED, fontSize:10, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:500, marginBottom:8 } }, "Notes & Brainstorm"),
+        e("textarea", { value, rows:4, onChange: ev => onChange(ev.target.value),
+          placeholder:"Write your thoughts, questions, or ideas for this stage...",
+          style:{ width:"100%", background:"rgba(201,168,76,0.04)", border:"1px solid "+BORDER, borderRadius:4, padding:"12px 14px", color:TEXT, fontFamily:"'Jost',sans-serif", fontSize:13, lineHeight:1.7, resize:"vertical", outline:"none", boxSizing:"border-box" } })
+      );
+    }
+
+    function StageCard({ roman, name, description, accent, children }) {
+      return e("div", { style:{ background:CARD, border:"1px solid rgba("+rgb(accent)+",0.25)", borderRadius:8, padding:"32px 36px", marginBottom:28, position:"relative", overflow:"hidden" } },
+        e("div", { style:{ position:"absolute", top:0, left:0, width:3, height:"100%", background:"linear-gradient(180deg, "+accent+", transparent 90%)" } }),
+        e("div", { style:{ marginBottom:22 } },
+          e("div", { style:{ display:"flex", alignItems:"center", gap:10, marginBottom:6 } },
+            e("span", { style:{ color:accent, fontFamily:"'Jost',sans-serif", fontSize:10, letterSpacing:"0.28em", textTransform:"uppercase", fontWeight:500 } }, "Stage " + roman),
+            e("div", { style:{ height:1, flex:1, background:"linear-gradient(90deg, rgba("+rgb(accent)+",0.4), transparent)" } })
+          ),
+          e("h2", { style:{ color:TEXT, fontFamily:"'Cormorant Garant',Georgia,serif", fontSize:30, fontWeight:600, margin:"0 0 10px 0", letterSpacing:"0.02em" } }, name),
+          e("p",  { style:{ color:MUTED, fontSize:13, fontFamily:"'Jost',sans-serif", lineHeight:1.75, margin:0, maxWidth:580 } }, description)
+        ),
+        children
+      );
+    }
+
+    function FreedomWorksheet() {
+      const [s1, setS1] = useState({ mortgage:"", food:"", utilities:"", transport:"", insurance:"" });
+      const [s2, setS2] = useState({ clothing:"", dining:"", indulgences:"" });
+      const [s3, setS3] = useState({ lifestyle:"" });
+      const [s4, setS4] = useState({ lux1:"", lux1Label:"", lux2:"", lux2Label:"", lux3:"", lux3Label:"" });
+      const [s5, setS5] = useState({ dream1:"", dream1Label:"", dream2:"", dream2Label:"", dream3:"", dream3Label:"" });
+      const [notes, setNotes] = useState({ s1:"", s2:"", s3:"", s4:"", s5:"" });
+
+      const upd     = (setter, field) => val => setter(prev => ({ ...prev, [field]: val }));
+      const updNote = field => val => setNotes(prev => ({ ...prev, [field]: val }));
+
+      const s1Mon     = parse(s1.mortgage) + parse(s1.food) + parse(s1.utilities) + parse(s1.transport) + parse(s1.insurance);
+      const s1Ann     = s1Mon * 12;
+      const s2Extras  = parse(s2.clothing)/2 + parse(s2.dining)/2 + parse(s2.indulgences)/2;
+      const s2Mon     = s1Mon + s2Extras;
+      const s2Ann     = s2Mon * 12;
+      const s3Mon     = parse(s3.lifestyle);
+      const s3Ann     = s3Mon * 12;
+      const s4Mon     = s3Mon + parse(s4.lux1) + parse(s4.lux2) + parse(s4.lux3);
+      const s4Ann     = s4Mon * 12;
+      const s5Mon     = s4Mon + parse(s5.dream1) + parse(s5.dream2) + parse(s5.dream3);
+      const s5Ann     = s5Mon * 12;
+
+      const stages = [
+        { roman:"I",   name:"Financial Security",         ann:s1Ann, accent:"#c9a84c" },
+        { roman:"II",  name:"Financial Vitality",         ann:s2Ann, accent:"#b8732a" },
+        { roman:"III", name:"Financial Independence",     ann:s3Ann, accent:"#7a9e7e" },
+        { roman:"IV",  name:"Financial Freedom",          ann:s4Ann, accent:"#7a8fbe" },
+        { roman:"V",   name:"Absolute Financial Freedom", ann:s5Ann, accent:"#a87cca" },
+      ];
+
+      return e("div", { style:{ minHeight:"100vh", background:BG, padding:"48px 24px 64px", fontFamily:"'Jost',sans-serif" } },
+        e("div", { style:{ maxWidth:700, margin:"0 auto" } },
+
+          // Header
+          e("div", { style:{ textAlign:"center", marginBottom:52 } },
+            e("div", { style:{ display:"flex", alignItems:"center", justifyContent:"center", gap:14, marginBottom:20 } },
+              e("div", { style:{ height:1, flex:1, background:"linear-gradient(90deg, transparent, "+GOLD+")" } }),
+              e("span", { style:{ color:GOLD, fontSize:10, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", fontWeight:500, textTransform:"uppercase" } }, "The Wealth Alchemists"),
+              e("div", { style:{ height:1, flex:1, background:"linear-gradient(270deg, transparent, "+GOLD+")" } })
+            ),
+            e("h1", { style:{ color:TEXT, fontFamily:"'Cormorant Garant',Georgia,serif", fontSize:52, fontWeight:700, margin:"0 0 16px 0", letterSpacing:"0.03em", lineHeight:1.1 } }, "The 5 Stages of Freedom"),
+            e("p", { style:{ color:MUTED, fontSize:14, maxWidth:480, margin:"0 auto", lineHeight:1.9, fontFamily:"'Jost',sans-serif" } },
+              "Financial freedom is about having a plan and knowing your numbers. Most people never figure out the price of their dreams, so they never build a plan to achieve them. Yet when you do, something extraordinary happens. You begin to develop a certainty that you can actually achieve your dreams. And with that newfound confidence, you suddenly see there is a way to get it done. Now fill in your numbers \u2014 stage by stage \u2014 and discover why knowing your numbers is true power."
+            ),
+            e("p", { style:{ color:MUTED, fontSize:13, maxWidth:480, margin:"16px auto 0", lineHeight:1.9, fontFamily:"'Jost',sans-serif", fontStyle:"italic" } },
+              "P.S. \u2014 Stages 4 and 5 require some real dreaming. Use the voice transcription mode of an AI like Grok or Claude to think through what those luxuries and grand dreams would actually cost. Speak your vision out loud and let it help you find the numbers."
+            ),
+            e("div", { style:{ height:1, background:"linear-gradient(90deg, transparent, "+GOLD+", transparent)", marginTop:28 } })
+          ),
+
+          // Emerson Quote
+          e("div", { style:{ textAlign:"center", padding:"0 24px 48px" } },
+            e("p", { style:{ color:TEXT, fontFamily:"'Cormorant Garant',Georgia,serif", fontSize:22, fontStyle:"italic", fontWeight:400, lineHeight:1.6, margin:"0 0 12px 0" } },
+              "\u201cDare to live the dreams you have dreamed for yourself.\u201d"
+            ),
+            e("span", { style:{ color:GOLD, fontFamily:"'Jost',sans-serif", fontSize:11, letterSpacing:"0.22em", textTransform:"uppercase", fontWeight:500 } }, "\u2014 Ralph Waldo Emerson")
+          ),
+
+          // Stage I
+          e(StageCard, { roman:"I", name:"Financial Security", accent:"#c9a84c",
+            description:"When these 5 things are covered without you needing to work, you have financial security. No job loss, health crisis, or market shift can shake you. This is the foundation everything else is built on \u2014 and it is closer than most people think." },
+            e(SubLabel, { text:"Your five core monthly expenses" }),
+            e(InputRow, { label:"Rent or Mortgage Payment",    value:s1.mortgage,  onChange:upd(setS1,"mortgage") }),
+            e(InputRow, { label:"Food / Household",            value:s1.food,      onChange:upd(setS1,"food") }),
+            e(InputRow, { label:"Gas, Electric, Water, Phone", value:s1.utilities, onChange:upd(setS1,"utilities") }),
+            e(InputRow, { label:"Transportation",              value:s1.transport, onChange:upd(setS1,"transport") }),
+            e(InputRow, { label:"Insurance Payments (all)",    value:s1.insurance, onChange:upd(setS1,"insurance") }),
+            e(TotalRow, { label:"Total Monthly Expenses",        value:s1Mon, accent:"#c9a84c" }),
+            e(TotalRow, { label:"Annual Income Needed  (\xd7 12)", value:s1Ann, isAnnual:true, accent:"#c9a84c" }),
+            e(NotesBox, { value:notes.s1, onChange:updNote("s1") })
+          ),
+
+          // Stage II
+          e(StageCard, { roman:"II", name:"Financial Vitality", accent:"#b8732a",
+            description:"Now you have security plus some extras. You are not just surviving or having your basic needs met. You are living well. Half of your lifestyle pleasures are covered by your investments \u2014 dining, entertainment, the small indulgences that make life enjoyable." },
+            e(SubLabel, { text:"Enter your full monthly cost \u2014 we calculate half" }),
+            e(InputRow, { label:"Monthly Clothing Costs",       value:s2.clothing,    onChange:upd(setS2,"clothing"),    note:"Half covered by investments" }),
+            e(InputRow, { label:"Dining & Entertainment",       value:s2.dining,      onChange:upd(setS2,"dining"),      note:"Half covered by investments" }),
+            e(InputRow, { label:"Small Indulgences / Luxuries", value:s2.indulgences, onChange:upd(setS2,"indulgences"), note:"Half covered by investments" }),
+            e("div", { style:{ borderTop:"1px solid "+BORDER, paddingTop:10, marginTop:6 } },
+              e(DividerRow, { label:"Half of extras (covered by investments)", value:s2Extras }),
+              e(DividerRow, { label:"Financial Security base (Stage I)",       value:s1Mon })
+            ),
+            e(TotalRow, { label:"Total Monthly for Vitality",      value:s2Mon, accent:"#b8732a" }),
+            e(TotalRow, { label:"Annual Income Needed  (\xd7 12)", value:s2Ann, isAnnual:true, accent:"#b8732a" }),
+            e(NotesBox, { value:notes.s2, onChange:updNote("s2") })
+          ),
+
+          // Stage III
+          e(StageCard, { roman:"III", name:"Financial Independence", accent:"#7a9e7e",
+            description:"Huzzah! Now you no longer have to work to have the same lifestyle that you have today. Money is now your slave. You are no longer a slave to money. The interest earned on your savings and investments will provide you with the income that you need while you sleep. You are now truly financially independent \u2014 that is, independent of work." },
+            e(SubLabel, { text:"Your current lifestyle" }),
+            e(InputRow, { label:"Current Monthly Lifestyle Expenses", value:s3.lifestyle, onChange:upd(setS3,"lifestyle"), note:"Everything you spend today \u2014 your full monthly number" }),
+            e(TotalRow, { label:"Total Monthly for Independence",    value:s3Mon, accent:"#7a9e7e" }),
+            e(TotalRow, { label:"Annual Income Needed  (\xd7 12)",  value:s3Ann, isAnnual:true, accent:"#7a9e7e" }),
+            e(NotesBox, { value:notes.s3, onChange:updNote("s3") })
+          ),
+
+          // Stage IV
+          e(StageCard, { roman:"IV", name:"Financial Freedom", accent:"#7a8fbe",
+            description:"You have now freed yourself completely from the need to work for the rest of your life. And are living comfortably with a few significant luxuries. A second home. A boat. Generous giving to your church or community. Whatever those luxuries are for you \u2014 they are covered. No work required. This is financial freedom." },
+            e(SubLabel, { text:"Name and cost your significant luxuries" }),
+            e(LabeledInputRow, { number:1, labelValue:s4.lux1Label, onLabelChange:upd(setS4,"lux1Label"), amountValue:s4.lux1, onAmountChange:upd(setS4,"lux1"), placeholder:"e.g. vacation home, boat, charitable giving..." }),
+            e(LabeledInputRow, { number:2, labelValue:s4.lux2Label, onLabelChange:upd(setS4,"lux2Label"), amountValue:s4.lux2, onAmountChange:upd(setS4,"lux2"), placeholder:"e.g. luxury vehicle, travel budget..." }),
+            e(LabeledInputRow, { number:3, labelValue:s4.lux3Label, onLabelChange:upd(setS4,"lux3Label"), amountValue:s4.lux3, onAmountChange:upd(setS4,"lux3"), placeholder:"e.g. private club membership..." }),
+            e("div", { style:{ borderTop:"1px solid "+BORDER, paddingTop:10, marginTop:6 } },
+              e(DividerRow, { label:"Financial Independence base (Stage III)", value:s3Mon })
+            ),
+            e(TotalRow, { label:"Total Monthly for Freedom",          value:s4Mon, accent:"#7a8fbe" }),
+            e(TotalRow, { label:"Annual Income Needed  (\xd7 12)",   value:s4Ann, isAnnual:true, accent:"#7a8fbe" }),
+            e(NotesBox, { value:notes.s4, onChange:updNote("s4") })
+          ),
+
+          // Stage V
+          e(StageCard, { roman:"V", name:"Absolute Financial Freedom", accent:"#a87cca",
+            description:"You get to do virtually anything, anytime, anywhere, with anyone you want. Your biggest and grandest dreams \u2014 completely funded by your investment income. You and your family never want for anything again. You give freely, live fully, and leave a legacy that outlives you. This is what it means to have won the game." },
+            e(SubLabel, { text:"Name and cost your grandest dreams" }),
+            e(LabeledInputRow, { number:1, labelValue:s5.dream1Label, onLabelChange:upd(setS5,"dream1Label"), amountValue:s5.dream1, onAmountChange:upd(setS5,"dream1"), placeholder:"e.g. private ranch, foundation, family compound..." }),
+            e(LabeledInputRow, { number:2, labelValue:s5.dream2Label, onLabelChange:upd(setS5,"dream2Label"), amountValue:s5.dream2, onAmountChange:upd(setS5,"dream2"), placeholder:"e.g. private aviation, endowment..." }),
+            e(LabeledInputRow, { number:3, labelValue:s5.dream3Label, onLabelChange:upd(setS5,"dream3Label"), amountValue:s5.dream3, onAmountChange:upd(setS5,"dream3"), placeholder:"e.g. global philanthropic mission..." }),
+            e("div", { style:{ borderTop:"1px solid "+BORDER, paddingTop:10, marginTop:6 } },
+              e(DividerRow, { label:"Financial Freedom base (Stage IV)", value:s4Mon })
+            ),
+            e(TotalRow, { label:"Total Monthly for Absolute Freedom", value:s5Mon, accent:"#a87cca" }),
+            e(TotalRow, { label:"Annual Income Needed  (\xd7 12)",   value:s5Ann, isAnnual:true, accent:"#a87cca" }),
+            e(NotesBox, { value:notes.s5, onChange:updNote("s5") })
+          ),
+
+          // Summary
+          e("div", { style:{ background:"linear-gradient(145deg, #0f0f1a 0%, #130e06 100%)", border:"1px solid "+GOLD, borderRadius:8, padding:"36px 40px", marginBottom:32 } },
+            e("div", { style:{ textAlign:"center", marginBottom:28 } },
+              e("div", { style:{ color:GOLD, fontSize:10, letterSpacing:"0.3em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:500, marginBottom:10 } }, "Your Numbers"),
+              e("h2", { style:{ color:TEXT, fontFamily:"'Cormorant Garant',Georgia,serif", fontSize:34, margin:0, fontWeight:600 } }, "Freedom Summary")
+            ),
+            ...stages.map((stage, i) =>
+              e("div", { key:i, style:{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"14px 0", borderBottom: i < stages.length-1 ? "1px solid rgba(201,168,76,0.1)" : "none" } },
+                e("div", null,
+                  e("div", { style:{ color:stage.accent, fontSize:9, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:500, marginBottom:2 } }, "Stage " + stage.roman),
+                  e("div", { style:{ color:TEXT, fontFamily:"'Jost',sans-serif", fontSize:14 } }, stage.name)
+                ),
+                e("div", { style:{ textAlign:"right" } },
+                  e("div", { style:{ color:MUTED, fontSize:10, fontFamily:"'Jost',sans-serif", marginBottom:2 } }, "Annual Income Needed"),
+                  e("div", { style:{ color:stage.accent, fontFamily:"'Cormorant Garant',Georgia,serif", fontSize:22, fontWeight:700 } }, "$" + fmt(stage.ann) + " / yr")
+                )
+              )
+            )
+          ),
+
+          // How the math works
+          e("div", { style:{ background:"rgba(201,168,76,0.04)", border:"1px solid rgba(201,168,76,0.12)", borderRadius:6, padding:"20px 24px", marginBottom:40 } },
+            e("p", { style:{ color:MUTED, fontSize:12, fontFamily:"'Jost',sans-serif", lineHeight:1.8, margin:0 } },
+              e("span", { style:{ color:GOLD, fontWeight:500 } }, "How the math works: "),
+              "Monthly expenses \xd7 12 = the annual income your investments must generate for you to reach each stage. The goal is to build a portfolio large enough that its returns cover that number without you working. On the way up (accumulation phase), an aggressive portfolio may yield 7\u201310%. As you approach and enter each stage, shift toward more stable, income-generating assets."
+            )
+          ),
+
+          // Export Button
+          e("div", { className:"no-print", style:{ textAlign:"center", marginBottom:32 } },
+            e("button", { className:"export-btn", onClick: () => window.print() },
+              e("svg", { width:14, height:14, viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", strokeWidth:2, strokeLinecap:"round", strokeLinejoin:"round" },
+                e("path", { d:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }),
+                e("polyline", { points:"7 10 12 15 17 10" }),
+                e("line", { x1:12, y1:15, x2:12, y2:3 })
+              ),
+              " Save / Export to PDF"
+            ),
+            e("p", { style:{ color:MUTED, fontSize:11, fontFamily:"'Jost',sans-serif", marginTop:10, letterSpacing:"0.04em" } },
+              "In the print dialog, choose \u201cSave as PDF\u201d to lock in your numbers."
+            )
+          ),
+
+          // Footer
+          e("div", { style:{ textAlign:"center", color:MUTED, fontSize:11, letterSpacing:"0.14em", paddingBottom:16 } },
+            e("div", { style:{ height:1, background:"linear-gradient(90deg, transparent, "+GOLD+", transparent)", marginBottom:18 } }),
+            "THE WEALTH ALCHEMISTS \xb7 JACOB METZGER"
+          ),
+
+          // Legal Disclaimer
+          e("div", { style:{ borderTop:"1px solid rgba(201,168,76,0.08)", marginTop:8, paddingTop:24, paddingBottom:48 } },
+            e("p", { style:{ color:"#4a4038", fontSize:11, fontFamily:"'Jost',sans-serif", lineHeight:1.9, textAlign:"center", margin:"0 0 10px 0" } },
+              "\xa9 " + new Date().getFullYear() + " Jacob Metzger / Living Leadership International. All rights reserved."
+            ),
+            e("p", { style:{ color:"#4a4038", fontSize:11, fontFamily:"'Jost',sans-serif", lineHeight:1.9, textAlign:"center", margin:"0 0 10px 0" } },
+              "This worksheet and all content contained herein, including but not limited to the text, design, layout, graphics, frameworks, and methodology, are the exclusive intellectual property of Jacob Metzger and Living Leadership International. Unauthorized reproduction, distribution, transmission, display, publication, or broadcast of any portion of this material, in whole or in part, in any form or by any means \u2014 electronic, mechanical, photocopying, recording, or otherwise \u2014 is strictly prohibited without the prior written permission of Jacob Metzger / Living Leadership International."
+            ),
+            e("p", { style:{ color:"#4a4038", fontSize:11, fontFamily:"'Jost',sans-serif", lineHeight:1.9, textAlign:"center", margin:"0 0 10px 0" } },
+              "This material is intended for personal, educational, and informational purposes only. Nothing contained in this worksheet constitutes financial, investment, legal, or tax advice. The calculations and frameworks presented are illustrative tools to support personal financial planning and do not guarantee any specific financial outcome. Always consult a qualified financial advisor, attorney, or tax professional before making financial decisions."
+            ),
+            e("p", { style:{ color:"#4a4038", fontSize:11, fontFamily:"'Jost',sans-serif", lineHeight:1.9, textAlign:"center", margin:0 } },
+              "The Wealth Alchemists and Heads of Household are trademarks of Jacob Metzger / Living Leadership International. All other trademarks, brand names, and product names referenced herein are the property of their respective owners. Any unauthorized use of these marks is strictly prohibited."
+            )
+          )
+        )
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(e(FreedomWorksheet, null));
+  </script>
+</body>
+</html>
